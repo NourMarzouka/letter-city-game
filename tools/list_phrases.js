@@ -9,6 +9,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const data = html.split('/*VOICE-DATA-START*/')[1].split('/*VOICE-DATA-END*/')[0];
 const BEN_SRC = html.match(/const BEN=\{[\s\S]*?\};/)[0];
 const { LETTERS_AR, LETTERS_EN, TX, BEN, SPOKEN: spokenForm } = new Function(data + BEN_SRC + '\nreturn {LETTERS_AR,LETTERS_EN,TX,BEN,SPOKEN};')();
+// the play-time rest sentences (block marked in index.html)
+const RTX = new Function(html.split('/*REST-DATA-START*/')[1].split('/*REST-DATA-END*/')[0] + '\nreturn RTX;')();
 
 // Arabic building names + messages, straight from the BUILDINGS list
 const BAR = [...html.matchAll(/\{id:'(\w+)',name:'([^']+)',price:\d+,top:\d+,draw:\w+,msg:'([^']+)'\}/g)].map(m => ({ id: m[1], name: m[2], msg: m[3] }));
@@ -25,6 +27,7 @@ const out = [];
 for (const lang of ['ar', 'en']) {
   const T = TX[lang], set = new Set();
   T.praise.forEach(p => set.add(p));
+  for (const k of ['restSay', 'restBack']) set.add(RTX[lang][k]); // play-time rest
   SPOKEN.forEach(k => set.add(T[k]));
   for (const L of lang === 'ar' ? LETTERS_AR : LETTERS_EN) {
     PER_LETTER.forEach(k => set.add(T[k](L)));
