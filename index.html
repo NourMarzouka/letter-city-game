@@ -30,6 +30,9 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none
 @keyframes drift{from{transform:translateX(105vw) scale(var(--s,1))}to{transform:translateX(-35vw) scale(var(--s,1))}}
 .wave{position:absolute;width:34px;height:10px;border-top:3px solid rgba(255,255,255,.75);border-radius:50% 50% 0 0;animation:wave 3.2s ease-in-out infinite;opacity:0}
 @keyframes wave{50%{opacity:1;transform:translateX(12px)}}
+/* ripple where the child touches the water: flat rings (the sea is seen from an angle) that spread and fade */
+.ripple{position:absolute;width:28px;height:11px;margin:-6px 0 0 -14px;border:4px solid rgba(255,255,255,.95);border-radius:50%;pointer-events:none;animation:ripple 1.4s ease-out forwards}
+@keyframes ripple{from{transform:scale(.3);opacity:1}60%{opacity:.7}to{transform:scale(5);opacity:0;border-width:2px}}
 .boat{position:absolute;left:0;font-size:46px;animation:sail 45s linear infinite}
 @keyframes sail{from{transform:translateX(-15vw)}to{transform:translateX(110vw)}}
 .boat i{display:inline-block;font-style:normal;animation:bob 2s ease-in-out infinite}
@@ -74,7 +77,8 @@ body.placing .bld{pointer-events:none;opacity:.8}
 .roundbtn{pointer-events:auto;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 4px 0 rgba(0,0,0,.12);font-size:26px}
 .tright{display:flex;gap:8px}
 
-#dock{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,5vw,30px);z-index:5}
+#dock{position:fixed;bottom:12px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,5vw,30px);z-index:5;pointer-events:none}
+#dock>*{pointer-events:auto} /* only the buttons catch taps; the water beside them can still be touched */
 .big{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .big .ic{width:82px;height:82px;border-radius:28px;display:grid;place-items:center;font-size:44px;box-shadow:0 7px 0 rgba(0,0,0,.22),inset 0 -6px 0 rgba(0,0,0,.12),inset 0 4px 0 rgba(255,255,255,.45);transition:transform .1s;border:4px solid #fff}
 .big.play .ic{width:100px;height:100px;font-size:54px;border-radius:34px;background:linear-gradient(#ffc061,#ff7b29);animation:breathe 2.2s ease-in-out infinite}
@@ -660,6 +664,7 @@ const SFX={
   flip(){tone(620,.06,'triangle',.12);tone(880,.06,'triangle',.1,.05)},
   night(){[784,659,523,392].forEach((f,i)=>tone(f,.3,'sine',.1,i*.15))},
   day(){[392,523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.12))},
+  drip(){tone(1200,.12,'sine',.06,0,500);tone(700,.18,'sine',.04,.05,300)},
 };
 const VOICES={ar:null,en:null};
 function pickVoice(){
@@ -1572,6 +1577,19 @@ $('#whale').onclick=e=>{
   w.animate([{transform:'none'},{transform:'scale(1.25,.8)'},{transform:'translateY(-14px)'},{transform:'none'}],{duration:700});
 };
 document.querySelectorAll('.boat i').forEach(b=>b.onclick=()=>{SFX.horn();b.animate([{transform:'none'},{transform:'translateY(-18px) rotate(-12deg)'},{transform:'none'}],{duration:700});});
+// touching the sea makes ripples (only on open water: not on the island, boats, whale or the sky)
+$('#scene').addEventListener('pointerdown',e=>{
+  const t=e.target;
+  if(!(t.id==='scene'||t.id==='waves'||t.classList.contains('wave')))return;
+  if(e.clientY<innerHeight*.25||!sceneFree())return;
+  const sc=$('#scene');
+  [0,180,360].forEach((d,i)=>setTimeout(()=>{
+    const r=document.createElement('div');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';
+    if(i)r.style.borderColor='rgba(255,255,255,'+(.7-i*.2)+')';
+    sc.insertBefore(r,$('#waves').nextSibling);r.addEventListener /* under the boats and the island */('animationend',()=>r.remove());
+  },d));
+  SFX.drip();
+});
 // a little bird sometimes flies past carrying a letter — tap it to hear the letter and win a coin
 function spawnBird(){
   if(!sceneFree()||document.querySelector('.bird')||$('#start').classList.contains('show'))return;
