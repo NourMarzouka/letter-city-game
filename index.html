@@ -412,8 +412,7 @@ html[lang=en] .credit.sm{direction:ltr}
 <div id="hand">👇</div>
 <div id="toast"></div>
 
-<!-- children's voices by default; change both "voice_kids" here and VOICE_DIR below to "voice" for the woman's voice -->
-<script src="voice_kids/manifest.js"></script>
+<script src="voice/manifest.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -421,6 +420,9 @@ html[lang=en] .credit.sm{direction:ltr}
    ========================================================= */
 /* name = letter name, gen = name with "al" in the genitive (after حَرْفُ), word = example word with full harakat */
 /*VOICE-DATA-START*/
+/* What the voice actually reads: a ta marbuta with no vowel after it (end of سَمَكَة، ذُرَة…) is read as a
+   clear pausal "هْ" (سَمَكَهْ), so the voice never drops it and says "سَمَك". The screen keeps the normal spelling. */
+const SPOKEN=t=>String(t).replace(/ة(?![ً-ْ])/g,'هْ');
 const LETTERS_AR=[
  {ch:'أ',name:'أَلِف',gen:'الْأَلِفِ',word:'أَرْنَب',pic:'🐰'},
  {ch:'ب',name:'بَاء',gen:'الْبَاءِ',word:'بَطَّة',pic:'🦆'},
@@ -690,7 +692,7 @@ function vhash(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i
 const CLIPS={};(function(){const m=window.VOICE_CLIPS||{};for(const k in m)CLIPS[k]=new Set(m[k]);})();
 const hasClip=(lang,t)=>!!(CLIPS[lang]&&CLIPS[lang].has(vhash(t)));
 // the single-file build embeds the clips (window.VOICE_DATA); otherwise they are read from the voice folder
-const VOICE_DIR='voice_kids';
+const VOICE_DIR='voice';
 const clipSrc=(lang,t)=>{const h=vhash(t),d=window.VOICE_DATA;return d&&d[lang]&&d[lang][h]?'data:audio/mpeg;base64,'+d[lang][h]:`${VOICE_DIR}/${lang}/${h}.mp3`;};
 let sayToken=0;
 /* Phones (especially iPhone) only let an audio player make sound after it has been started by a tap.
@@ -727,6 +729,7 @@ function sayParts(t){
 // resolves at once while the page is on screen, otherwise when the child comes back to it
 const whenVisible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r();}};document.addEventListener('visibilitychange',f);}):Promise.resolve();
 async function say(t){
+  t=SPOKEN(t);
   stopSpeech();let my=sayToken;
   // in the background (another app, locked phone): wait, so the game does not keep talking and moving on
   if(document.hidden){await whenVisible();if(my!==sayToken)return;}

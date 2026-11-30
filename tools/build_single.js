@@ -4,12 +4,10 @@
 const fs = require('fs'), path = require('path'), os = require('os');
 const { execFile } = require('child_process');
 
-//         node tools/build_single.js --kids (children's voices from voice_kids/ -> LetterCity-Kids.html)
 const root = path.join(__dirname, '..');
-const KIDS = process.argv.includes('--kids');
-const VOICE = KIDS ? 'voice_kids' : 'voice';
-const OUT_DIR = path.join(root, 'portable'), OUT = path.join(OUT_DIR, KIDS ? 'LetterCity-Kids.html' : 'LetterCity.html');
-const CACHE = path.join(os.tmpdir(), KIDS ? 'lettercity_voice_cache_kids' : 'lettercity_voice_cache');
+const VOICE = 'voice';   // children's voices
+const OUT_DIR = path.join(root, 'portable'), OUT = path.join(OUT_DIR, 'LetterCity.html');
+const CACHE = path.join(os.tmpdir(), 'lettercity_voice_cache_kids');
 const BITRATE = '32k';   // speech still sounds clear, file stays small
 
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

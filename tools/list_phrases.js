@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 // the letters + texts block, marked in index.html
 const data = html.split('/*VOICE-DATA-START*/')[1].split('/*VOICE-DATA-END*/')[0];
 const BEN_SRC = html.match(/const BEN=\{[\s\S]*?\};/)[0];
-const { LETTERS_AR, LETTERS_EN, TX, BEN } = new Function(data + BEN_SRC + '\nreturn {LETTERS_AR,LETTERS_EN,TX,BEN};')();
+const { LETTERS_AR, LETTERS_EN, TX, BEN, SPOKEN: spokenForm } = new Function(data + BEN_SRC + '\nreturn {LETTERS_AR,LETTERS_EN,TX,BEN,SPOKEN};')();
 
 // Arabic building names + messages, straight from the BUILDINGS list
 const BAR = [...html.matchAll(/\{id:'(\w+)',name:'([^']+)',price:\d+,top:\d+,draw:\w+,msg:'([^']+)'\}/g)].map(m => ({ id: m[1], name: m[2], msg: m[3] }));
@@ -35,7 +35,8 @@ for (const lang of ['ar', 'en']) {
     const name = lang === 'en' ? BEN[b.id][0] : b.name, msg = lang === 'en' ? BEN[b.id][1] : b.msg;
     set.add(name); set.add(msg); set.add(T.placeAsk(name));
   }
-  for (const text of set) out.push({ lang, text, file: vhash(text) });
+  // record exactly what say() reads (see SPOKEN in index.html)
+  for (const text of new Set([...set].map(spokenForm))) out.push({ lang, text, file: vhash(text) });
 }
 // kid cheers, used in both languages
 for (const text of ['Yay!', 'Hooray!', 'Wow!']) out.push({ lang: 'cheer', text, file: vhash(text) });

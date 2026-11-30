@@ -1,26 +1,19 @@
 """Records every phrase in voice/phrases.json with Microsoft neural voices (edge-tts)
 and writes voice/<lang>/<file>.mp3 plus voice/manifest.js for the game.
 Usage:  python tools/make_voices.py      (pip install edge-tts first; needs internet)
-        python tools/make_voices.py --kids   (children's voices -> voice_kids/)
-Existing clips are kept, so re-running only records new sentences."""
+Existing clips are kept, so re-running only records new sentences.
+All voices are children's voices."""
 import asyncio, json, os, sys
 import edge_tts
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-KIDS = '--kids' in sys.argv
-VOICE_DIR = os.path.join(ROOT, 'voice_kids' if KIDS else 'voice')
+VOICE_DIR = os.path.join(ROOT, 'voice')
 # lang -> (voice, rate, pitch)
 VOICES = {
-    'ar': ('ar-SA-ZariyahNeural', '-8%', '+0Hz'),    # warm, clear Modern Standard Arabic
-    'en': ('en-US-EmmaNeural', '-6%', '+0Hz'),       # cheerful, clear English
-    'cheer': ('en-US-AnaNeural', '+0%', '+8Hz'),     # a child's voice for "Yay!"
+    'ar': ('ar-SA-ZariyahNeural', '-4%', '+45Hz'),   # no Arabic child voice exists, so Zariyah is raised to a child's pitch
+    'en': ('en-US-AnaNeural', '-4%', '+0Hz'),        # a real child's voice
+    'cheer': ('en-US-AnaNeural', '+0%', '+8Hz'),     # "Yay!" / "Hooray!" / "Wow!"
 }
-if KIDS:  # there is no Arabic child voice, so Zariyah is raised to a child's pitch
-    VOICES = {
-        'ar': ('ar-SA-ZariyahNeural', '-4%', '+45Hz'),
-        'en': ('en-US-AnaNeural', '-4%', '+0Hz'),    # a real child's voice
-        'cheer': ('en-US-AnaNeural', '+0%', '+8Hz'),
-    }
 
 async def record(item, sem, stats):
     voice, rate, pitch = VOICES[item['lang']]

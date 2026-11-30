@@ -59,7 +59,11 @@ Coins pay for buildings, which get placed on the grass tiles of the island. **Ex
 - **Praise words:** only أحسنت, بارع and مجتهد.
 - **Credit:** designed by Nour Eldin Salah, as a sadaqah jariyah for his parents (غفر الله لهما).
 - **Source code:** https://github.com/Nourmarzouka/letter-city-game. The link is on the start screen and in the parents area.
-- **Natural recorded voices:** every sentence is pre-recorded with Microsoft neural voices (Arabic: Zariyah, English: Emma, plus a child's "Yay! / Hooray! / Wow!" from Ana). The files live in `voice/` (about 14 MB) and play offline. Anything not recorded falls back to the browser voice.
+- **Children's voices only:** every sentence is pre-recorded with Microsoft neural voices.
+  - English uses Ana, a real child voice.
+  - There is no Arabic child voice, so the Arabic voice (Zariyah) is pitched up by 45 Hz to sound young.
+  - The files are in `voice/` (about 15 MB). Anything not recorded, or a recording that fails to load, falls back to the device voice.
+  - A ta marbuta at the end of a word is read as a clear «هْ» (`SPOKEN()`), so سَمَكَة is never heard as «سَمَك».
   - Keep the `voice` folder next to `index.html`.
   - After changing words or sentences, run `node tools/list_phrases.js` and then `python tools/make_voices.py` (needs `pip install edge-tts` and internet). Only new sentences are recorded.
 
@@ -77,7 +81,7 @@ Coins pay for buildings, which get placed on the grass tiles of the island. **Ex
 - `portable/LetterCity.html` (about 13 MB) contains everything: the game, the fonts and all voices (shrunk to 32 kbps). It needs no internet and no other files.
 - To rebuild it after changes, run `node tools/build_single.js` (needs ffmpeg).
 - On phones, audio is unlocked by the child's first tap, so iPhones play the voices too.
-- **Children's-voice version:** `portable/LetterCity-Kids.html`. English uses Ana, a real child voice. There is no Arabic child voice, so the Arabic voice (Zariyah) is pitched up by 45 Hz to sound young. The clips are in `voice_kids/`. Rebuild with `python tools/make_voices.py --kids`, then `node tools/build_single.js --kids`.
+- The woman's-voice version was removed; only children's voices remain.
 
 ## 7. Ideas for later
 - Recorded human voice clips instead of the browser's text-to-speech.
