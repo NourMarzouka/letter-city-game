@@ -665,8 +665,9 @@ const show=id=>{$(id).classList.add('show');const h=document.getElementById('han
    SOUND + SPEECH
    ========================================================= */
 let AC=null;
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;}
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!document.hidden)AC.resume();}catch(e){}return AC;}
 function tone(f,dur,type='sine',vol=.2,when=0,slide=0){
+  if(document.hidden)return; // no sound effects while the game is in the background
   const a=ac();if(!a||!S.sound)return;
   const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
@@ -735,7 +736,7 @@ function playClip(lang,t){
 }
 // a short child cheer ("Yay!") on its own player, so it never cuts the owl's sentence
 function cheer(t){
-  if(!S.sound||!hasClip('cheer',t))return Promise.resolve();
+  if(!S.sound||document.hidden||!hasClip('cheer',t))return Promise.resolve();
   return new Promise(res=>{try{const a=cheerEl;a.volume=.9;a.onended=res;a.onerror=res;a.src=clipSrc('cheer',t);a.play().catch(res);setTimeout(res,2500);}catch(e){res();}});
 }
 // "Praise + sentence" is recorded as two parts, so split it when needed
@@ -744,11 +745,16 @@ function sayParts(t){
   for(const p of PRAISE)if(t.startsWith(p+' '))return [p,t.slice(p.length+1)];
   return [t];
 }
+// resolves at once while the page is on screen, otherwise when the child comes back to it
+const whenVisible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r();}};document.addEventListener('visibilitychange',f);}):Promise.resolve();
 async function say(t){
-  stopSpeech();const my=sayToken;
+  stopSpeech();let my=sayToken;
+  // in the background (another app, locked phone): wait, so the game does not keep talking and moving on
+  if(document.hidden){await whenVisible();if(my!==sayToken)return;}
   if(!S.sound){await sleep(300);return;}
   for(const p of sayParts(t)){
     if(my!==sayToken)return;
+    if(document.hidden){await whenVisible();if(my!==sayToken)return;}
     if(hasClip(LANG,p))await playClip(LANG,p);
     else await sayTTS(p);
   }
@@ -1122,6 +1128,20 @@ function showHint(){
 }
 function resetIdle(){hideHand();clearTimeout(idleT);idleT=setTimeout(showHint,6000);}
 document.addEventListener('pointerdown',resetIdle,true);
+
+/* Leaving the game (home button, another app, locked screen): stop talking and all sound right away.
+   Anything the game wanted to say next waits in say() until the child returns. */
+function pauseForBackground(){
+  stopSpeech();
+  for(const a of [voiceEl,cheerEl])try{a.pause();}catch(e){}
+  try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}
+  clearTimeout(idleT);hideHand();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)pauseForBackground();
+  else{try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}resetIdle();}
+});
+window.addEventListener('pagehide',pauseForBackground);
 
 /* =========================================================
    LETTER LOGIC
