@@ -9,6 +9,8 @@ Designed by Nour Eldin Salah — a sadaqah jariyah for his parents, may God forg
 
 ## العب الآن / Play
 
+▶️ **العب مباشرة في المتصفح / Play in the browser:** https://nourmarzouka.github.io/letter-city-game/
+
 نزّل أحد الملفين التاليين وافتحه في أي متصفح، على الهاتف أو الكمبيوتر. لا يحتاج إلى إنترنت.
 Download one file and open it in any browser, on a phone or a computer. No internet needed.
 
