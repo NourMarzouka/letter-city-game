@@ -62,6 +62,7 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none
 .boat{position:absolute;left:0;font-size:46px;animation:sail 45s linear infinite}
 @keyframes sail{from{transform:translateX(-15vw)}to{transform:translateX(110vw)}}
 .boat i{display:inline-block;font-style:normal;animation:bob 2s ease-in-out infinite}
+.boat b{display:inline-block;font-weight:normal;transform:scaleX(-1)} /* the boat emoji point left, but the boats sail right */
 @keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
 .whale{position:absolute;right:6%;bottom:16%;font-size:50px;animation:bob 3s ease-in-out infinite}
 
@@ -312,8 +313,8 @@ html[lang=en] .credit.sm{direction:ltr}
   <div class="cloud" style="top:13%;animation-duration:95s;animation-delay:-50s;--s:.8"></div>
   <div class="cloud" style="top:3%;animation-duration:120s;animation-delay:-90s;--s:.6"></div>
   <div id="waves"></div>
-  <div class="boat" style="top:62%;animation-delay:-12s"><i>⛵</i></div>
-  <div class="boat" style="top:84%;animation-duration:60s;animation-delay:-40s;font-size:38px"><i>🚤</i></div>
+  <div class="boat" style="top:62%;animation-delay:-12s"><i><b>⛵</b></i></div>
+  <div class="boat" style="top:84%;animation-duration:60s;animation-delay:-40s;font-size:38px"><i><b>🚤</b></i></div>
   <div class="whale" id="whale">🐳</div>
   <div class="nightsky" id="nightsky"></div>
   <div class="moon" id="moon">🌙</div>
