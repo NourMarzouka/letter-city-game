@@ -48,15 +48,16 @@ async function main() {
   const data = {};
   for (const { lang, h } of jobs) (data[lang] = data[lang] || {})[h] = fs.readFileSync(path.join(CACHE, lang + '_' + h + '_' + BITRATE + '.mp3')).toString('base64');
 
-  const tag = '<script src="voice/manifest.js"></script>';
-  if (!html.includes(tag)) throw new Error('voice manifest tag not found in index.html');
-  html = html.replace(tag, () => '<script>window.VOICE_CLIPS=' + JSON.stringify(manifest) + ';window.VOICE_DATA=' + JSON.stringify(data) + ';</script>');
+  // index.html points at one voice folder; the built file embeds the clips of the chosen version instead
+  const tag = /<script src="voice(_kids)?\/manifest\.js"><\/script>/;
+  if (!tag.test(html)) throw new Error('voice manifest tag not found in index.html');
+  html = html.replace(tag, () =>'<script>window.VOICE_CLIPS=' + JSON.stringify(manifest) + ';window.VOICE_DATA=' + JSON.stringify(data) + ';</script>');
 
   // ---- 3) app icon ----
   const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'icons', 'icon-180.png')).toString('base64');
   html = html.split('href="icons/icon-180.png"').join('href="' + icon + '"');
 
-  if (/googleapis|src="voice\/|href="icons\//.test(html)) throw new Error('something still points outside the file');
+  if (/googleapis|src="voice(_kids)?\/|href="icons\//.test(html)) throw new Error('something still points outside the file');
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(OUT, html);
   console.log(`built ${path.relative(root, OUT)} — ${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB, ${jobs.length} voice clips`);

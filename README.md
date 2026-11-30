@@ -9,7 +9,9 @@ Designed by Nour Eldin Salah — a sadaqah jariyah for his parents, may God forg
 
 ## العب الآن / Play
 
-▶️ **العب مباشرة في المتصفح / Play in the browser:** https://nourmarzouka.github.io/letter-city-game/
+▶️ **العب مباشرة في المتصفح / Play in the browser:** https://nourmarzouka.github.io/letter-city-game/ (أصوات أطفال / children's voices)
+
+بصوت امرأة / With a woman's voice: https://nourmarzouka.github.io/letter-city-game/portable/LetterCity.html
 
 نزّل أحد الملفين التاليين وافتحه في أي متصفح، على الهاتف أو الكمبيوتر. لا يحتاج إلى إنترنت.
 Download one file and open it in any browser, on a phone or a computer. No internet needed.
@@ -32,7 +34,7 @@ Download one file and open it in any browser, on a phone or a computer. No inter
 
 ## للمطوّرين / For developers
 
-- `index.html` is the game. Keep the `voice/` folder next to it and serve the folder, for example with `python -m http.server`.
+- `index.html` is the game, and it uses the children's voices in `voice_kids/`. To use the woman's voice in `voice/` instead, change `voice_kids` to `voice` in both the manifest `<script>` tag and `VOICE_DIR`. Serve the folder, for example with `python -m http.server`.
 - `node tools/list_phrases.js` lists every spoken sentence. Then `python tools/make_voices.py` records any new ones (it needs `pip install edge-tts`). Add `--kids` to record the children's voices.
 - `node tools/build_single.js` builds the single offline file in `portable/`; `--kids` builds the children's-voice version. Both need ffmpeg.
 - Design notes are in `PLAN.md`.

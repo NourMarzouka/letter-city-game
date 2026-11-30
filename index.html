@@ -407,7 +407,8 @@ html[lang=en] .credit.sm{direction:ltr}
 <div id="hand">👇</div>
 <div id="toast"></div>
 
-<script src="voice/manifest.js"></script>
+<!-- children's voices by default; change both "voice_kids" here and VOICE_DIR below to "voice" for the woman's voice -->
+<script src="voice_kids/manifest.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -682,7 +683,8 @@ function vhash(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i
 const CLIPS={};(function(){const m=window.VOICE_CLIPS||{};for(const k in m)CLIPS[k]=new Set(m[k]);})();
 const hasClip=(lang,t)=>!!(CLIPS[lang]&&CLIPS[lang].has(vhash(t)));
 // the single-file build embeds the clips (window.VOICE_DATA); otherwise they are read from the voice folder
-const clipSrc=(lang,t)=>{const h=vhash(t),d=window.VOICE_DATA;return d&&d[lang]&&d[lang][h]?'data:audio/mpeg;base64,'+d[lang][h]:`voice/${lang}/${h}.mp3`;};
+const VOICE_DIR='voice_kids';
+const clipSrc=(lang,t)=>{const h=vhash(t),d=window.VOICE_DATA;return d&&d[lang]&&d[lang][h]?'data:audio/mpeg;base64,'+d[lang][h]:`${VOICE_DIR}/${lang}/${h}.mp3`;};
 let sayToken=0;
 /* Phones (especially iPhone) only let an audio player make sound after it has been started by a tap.
    So the game uses two players that are "unlocked" with a silent sound on the first tap, then reused. */
