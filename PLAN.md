@@ -58,7 +58,7 @@ Coins pay for buildings, which get placed on the grass tiles of the island. **Ex
 - **Party:** big buildings (mosque, tower, castle) set off confetti when placed.
 - **Praise words:** only أحسنت, بارع and مجتهد.
 - **Credit:** designed by Nour Eldin Salah, as a sadaqah jariyah for his parents (غفر الله لهما).
-- **Source code:** https://github.com/Nourmarzouka/letter-city. The link is on the start screen and in the parents area.
+- **Source code:** https://github.com/Nourmarzouka/letter-city-game. The link is on the start screen and in the parents area.
 - **Natural recorded voices:** every sentence is pre-recorded with Microsoft neural voices (Arabic: Zariyah, English: Emma, plus a child's "Yay! / Hooray! / Wow!" from Ana). The files live in `voice/` (about 14 MB) and play offline. Anything not recorded falls back to the browser voice.
   - Keep the `voice` folder next to `index.html`.
   - After changing words or sentences, run `node tools/list_phrases.js` and then `python tools/make_voices.py` (needs `pip install edge-tts` and internet). Only new sentences are recorded.
