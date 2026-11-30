@@ -733,11 +733,13 @@ document.addEventListener('pointerdown',()=>{
 },true);
 function playClip(lang,t){
   return new Promise(res=>{
-    let done=false;const fin=()=>{if(!done){done=true;if(curFin===fin)curFin=null;res();}};
+    // resolves true when the recording could not be loaded (e.g. an old cached page asking for a removed file)
+    let done=false;const fin=(failed)=>{if(!done){done=true;if(curFin===fin)curFin=null;res(failed===true);}};
     try{
       const a=voiceEl;curAudio=a;curFin=fin;
-      a.onended=fin;a.onerror=fin;a.src=clipSrc(lang,t);a.play().catch(fin);setTimeout(fin,15000);
-    }catch(e){fin();}
+      a.onended=()=>fin();a.onerror=()=>fin(true);a.src=clipSrc(lang,t);
+      a.play().catch(e=>fin(!!(e&&e.name==='NotSupportedError')));setTimeout(()=>fin(),15000);
+    }catch(e){fin(true);}
   });
 }
 // a short child cheer ("Yay!") on its own player, so it never cuts the owl's sentence
@@ -761,7 +763,8 @@ async function say(t){
   for(const p of sayParts(t)){
     if(my!==sayToken)return;
     if(document.hidden){await whenVisible();if(my!==sayToken)return;}
-    if(hasClip(LANG,p))await playClip(LANG,p);
+    // a recording that fails to load is spoken by the device's own voice instead of staying silent
+    if(hasClip(LANG,p)){if(await playClip(LANG,p)&&my===sayToken)await sayTTS(p);}
     else await sayTTS(p);
   }
 }
