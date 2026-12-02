@@ -11,6 +11,8 @@ Designed by Nour Eldin Salah — a sadaqah jariyah for his parents, may God forg
 
 ▶️ **العب مباشرة في المتصفح / Play in the browser:** https://nourmarzouka.github.io/letter-city-game/
 
+⬇️ **تحميل للعب بدون إنترنت / Download for offline play:** https://nourmarzouka.github.io/letter-city-game/portable/LetterCity.html
+
 بدون إنترنت: نزّل الملف [`portable/LetterCity.html`](portable/LetterCity.html) وافتحه في أي متصفح، على الهاتف أو الكمبيوتر.
 Offline: download [`portable/LetterCity.html`](portable/LetterCity.html) and open it in any browser, on a phone or a computer. No internet needed.
 
