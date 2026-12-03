@@ -131,6 +131,16 @@
  },
  {
   "lang": "ar",
+  "text": "اِخْتَرِ الْمَبْنَى الَّذِي تُرِيدُ هَدْمَهُ",
+  "file": "x63sif"
+ },
+ {
+  "lang": "ar",
+  "text": "هُدِمَ الْمَبْنَى، وَعَادَ إِلَيْكَ نِصْفُ ثَمَنِهِ. اِبْنِ مِنْ جَدِيدٍ!",
+  "file": "18xqfit"
+ },
+ {
+  "lang": "ar",
   "text": "هَذَا حَرْفُ الْأَلِفِ",
   "file": "ks4id6"
  },
@@ -2088,6 +2098,16 @@
   "lang": "en",
   "text": "Good morning, my city",
   "file": "11pj5el"
+ },
+ {
+  "lang": "en",
+  "text": "Choose the building you want to knock down",
+  "file": "nfklb3"
+ },
+ {
+  "lang": "en",
+  "text": "The building is gone, and you got half its price back. Build again!",
+  "file": "1qd7kwt"
  },
  {
   "lang": "en",

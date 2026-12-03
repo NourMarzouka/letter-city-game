@@ -51,6 +51,16 @@ button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none
 @keyframes bounce{30%{transform:scale(1.12,.88)}60%{transform:scale(.94,1.08)}100%{transform:none}}
 @keyframes drop{0%{transform:translateY(-140px) scale(.5);opacity:0}50%{opacity:1}100%{transform:none}}
 body.placing .bld{pointer-events:none;opacity:.8}
+/* demolish mode: buildings shiver, the tapped one falls down */
+body.demo #placing{display:flex}
+body.demo #dock{display:none}
+body.demo .bld{cursor:pointer}
+body.demo .bin{animation:shiver 1.1s infinite}
+@keyframes shiver{0%,40%,100%{transform:none}10%{transform:rotate(-2.5deg)}20%{transform:rotate(2.5deg)}30%{transform:rotate(-1deg)}}
+.bin.boom{animation:boom .55s ease-in forwards}
+@keyframes boom{25%{transform:scale(1.12,.88)}100%{transform:translateY(18px) scale(1.25,0);opacity:0}}
+.scard.demo{background:linear-gradient(#fff1f1,#ffd9d9);box-shadow:0 5px 0 #f1a9a9}
+.scard.demo .sprev{font-size:64px}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite}
 @keyframes sway{50%{transform:rotate(3deg)}}
 .smoke{transform-box:fill-box;transform-origin:center;animation:smoke 3s ease-out infinite;opacity:0}
@@ -512,6 +522,9 @@ const TX={
   noSpace:'لَا يُوجَدُ مَكَانٌ فَارِغٌ! اِشْتَرِ أَرْضًا جَدِيدَةً',
   placeAsk:n=>`${n}! اِخْتَرْ مَكَانًا عَلَى الْأَرْضِ`,
   taken:'هَذَا الْمَكَانُ مَشْغُولٌ، اِخْتَرْ مَكَانًا آخَرَ',
+  demolish:'هدم مبنى',demoTxt:'اختر مبنى 👇',
+  demoAsk:'اِخْتَرِ الْمَبْنَى الَّذِي تُرِيدُ هَدْمَهُ',
+  demoDone:'هُدِمَ الْمَبْنَى، وَعَادَ إِلَيْكَ نِصْفُ ثَمَنِهِ. اِبْنِ مِنْ جَدِيدٍ!',
   chooseGame:'اِخْتَرْ لُعْبَةً',
   listenAsk:L=>`أَيْنَ حَرْفُ ${L.gen}؟`,
   pictureAsk:L=>`${L.word}. بِأَيِّ حَرْفٍ تَبْدَأُ كَلِمَةُ ${L.word}؟`,
@@ -557,6 +570,9 @@ const TX={
   noSpace:'There is no empty space! Buy some new land',
   placeAsk:n=>`${n}! Choose a place on the land`,
   taken:'This place is taken. Choose another one',
+  demolish:'Knock down',demoTxt:'Pick a building 👇',
+  demoAsk:'Choose the building you want to knock down',
+  demoDone:'The building is gone, and you got half its price back. Build again!',
   chooseGame:'Choose a game',
   listenAsk:L=>`Where is the letter ${L.ch}?`,
   pictureAsk:L=>`${L.word}. What letter does ${L.word} start with?`,
@@ -1007,6 +1023,7 @@ function renderMap(dropIdx=-1){
 }
 
 mapEl.addEventListener('click',e=>{
+  if(demo){const bl=e.target.closest('.bld');if(bl)demolish(+bl.dataset.i,bl);return;}
   const bub=e.target.closest('.bubble');
   if(bub&&!placing){tapBubble(bub);return;}
   if(placing){
@@ -1029,7 +1046,7 @@ function tapBubble(el){
   say(T('bubble',L));
 }
 setInterval(()=>{
-  if(bubble||!S.buildings.length||placing||document.querySelector('.ov.show')||$('#shop').classList.contains('show'))return;
+  if(bubble||!S.buildings.length||placing||demo||document.querySelector('.ov.show')||$('#shop').classList.contains('show'))return;
   bubble={i:Math.floor(Math.random()*S.buildings.length),ch:rnd(pool()).ch};renderMap();
 },14000);
 
@@ -1039,6 +1056,7 @@ setInterval(()=>{
 const landPrice=()=>LAND_PRICE[S.size-3];
 function renderShop(){
   let h='';
+  if(S.buildings.length)h+=`<button class="scard demo" data-id="demo"><div class="sprev">🚜</div><div class="sname">${T('demolish')}</div><div class="sprice">${COIN}<b>+½</b></div></button>`;
   if(S.size<MAXN){const p=landPrice();h+=`<button class="scard land ${S.coins>=p?'':'locked'}" data-id="land"><div class="sprev"><svg viewBox="0 -32 100 98">${drawLand()}</svg></div><div class="sname">${T('land')}</div><div class="sprice">${COIN}<b>${p}</b></div></button>`;}
   for(const b of BUILDINGS)h+=`<button class="scard ${S.coins>=b.price?'':'locked'}" data-id="${b.id}"><div class="sprev">${preview(b.id)}</div><div class="sname">${bName(b)}</div><div class="sprice">${COIN}<b>${b.price}</b></div></button>`;
   $('#shopList').innerHTML=h;
@@ -1047,6 +1065,7 @@ function openShop(){hideHand();renderShop();$('#shop').classList.add('show');say
 function closeShop(){$('#shop').classList.remove('show');}
 $('#shopList').addEventListener('click',e=>{
   const c=e.target.closest('.scard');if(!c)return;
+  if(c.dataset.id==='demo'){SFX.tap();closeShop();enterDemo();return;}
   const id=c.dataset.id,price=id==='land'?landPrice():DEF[id].price;
   if(S.coins<price){
     SFX.bad();c.classList.remove('wiggle');void c.offsetWidth;c.classList.add('wiggle');
@@ -1082,7 +1101,25 @@ function tryPlace(c,r,el){
   if(def.price>=55)setTimeout(()=>{confetti(80);SFX.fanfare();},500); // big buildings get a party
   hideHand();cheer('Wow!').then(()=>say(bMsg(def)));
 }
-$('#cancelPlace').onclick=()=>{SFX.tap();exitPlacing();};
+$('#cancelPlace').onclick=()=>{SFX.tap();if(demo)exitDemo();else exitPlacing();};
+
+/* demolish: the child picks one building, it falls down and half its price comes back, so the city can be built again */
+let demo=false;
+function enterDemo(){
+  demo=true;bubble=null;hideHand();document.body.classList.add('demo');
+  $('#placeIco').innerHTML='<span style="font-size:40px;line-height:54px">🚜</span>';$('#placeTxt').textContent=T('demoTxt');
+  renderMap();say(T('demoAsk'));
+}
+function exitDemo(){demo=false;document.body.classList.remove('demo');renderMap();}
+function demolish(i,g){
+  const b=S.buildings[i];if(!b)return;
+  demo=false;document.body.classList.remove('demo');
+  const back=Math.ceil(DEF[b.id].price/2),rect=g.getBoundingClientRect(),inner=g.querySelector('.bin');
+  inner.classList.remove('bounce','drop');void inner.getBoundingClientRect();inner.classList.add('boom');
+  tone(120,.45,'sawtooth',.12,0,45);tone(80,.5,'triangle',.2,.08,40);
+  S.buildings.splice(i,1);S.coins+=back;save(); // saved at once, so closing the page mid-animation loses nothing
+  setTimeout(()=>{renderMap();burst(rect,26);flyCoins(Math.min(back,8),rect,$('#coinPill'));say(T('demoDone'));},520);
+}
 
 /* =========================================================
    COINS / FX
@@ -1594,7 +1631,7 @@ $('#chest').onclick=async()=>{
 };
 
 /* ---------- fun things to tap in the scene ---------- */
-const sceneFree=()=>!document.querySelector('.ov.show')&&!placing&&!$('#shop').classList.contains('show');
+const sceneFree=()=>!document.querySelector('.ov.show')&&!placing&&!demo&&!$('#shop').classList.contains('show');
 function setNight(on){
   $('#scene').classList.toggle('night',on);
   on?SFX.night():SFX.day();say(T(on?'night':'day'));

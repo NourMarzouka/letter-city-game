@@ -20,7 +20,7 @@ if (BAR.length !== 10) throw new Error('could not read the buildings list (' + B
 function vhash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
 
 const SPOKEN = ['shopOpen', 'needMoney', 'landBought', 'noSpace', 'taken', 'chooseGame', 'traceOff', 'traceMore', 'traceStart', 'memoryAsk', 'roundDone',
-  'myLetters', 'locked', 'hello', 'welcomeBack', 'giftAsk', 'giftGot', 'night', 'day'];
+  'myLetters', 'locked', 'hello', 'welcomeBack', 'giftAsk', 'giftGot', 'night', 'day', 'demoAsk', 'demoDone'];
 const PER_LETTER = ['isThis', 'bubble', 'tryAgain', 'listenAsk', 'pictureAsk', 'startsWith', 'balloonAsk', 'traceAsk', 'traceDone'];
 
 const out = [];
